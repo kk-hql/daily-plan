@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30天蜕变计划 - 健身 & 学习</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h1 { color: var(--primary); }
+        
+        /* 进度条样式 */
+        .progress-container {
+            background-color: #e5e7eb;
+            border-radius: 10px;
+            height: 20px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background-color: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            text-align: center;
+            color: white;
+            font-size: 12px;
+            line-height: 20px;
+        }
+
+        /* 天数导航 */
+        .days-nav {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .day-btn {
+            padding: 10px 15px;
+            border: none;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .day-btn.active {
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+        .day-btn.completed {
+            border: 2px solid #10b981;
+            color: #10b981;
+        }
+        .day-btn.active.completed {
+            background-color: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        /* 任务卡片 */
+        .task-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* 列表样式 */
+        .task-list { list-style: none; padding: 0; }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+        .task-item:hover { background-color: #f9fafb; }
+        .task-item:last-child { border-bottom: none; }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+        .task-label { cursor: pointer; flex: 1; }
+        .task-item.checked .task-label {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+        .tag {
+            font-size: 0.8em;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 10px;
+            color: white;
+        }
+        .tag-chest { background-color: #ef4444; }
+        .tag-back { background-color: #3b82f6; }
+        .tag-legs { background-color: #f59e0b; }
+        .tag-core { background-color: #10b981; }
+        .tag-study { background-color: #8b5cf6; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>30天自我提升计划</h1>
+        <p>目标：Python入门 / 六级650+ / 增肌塑形</p>
+    </header>
+
+    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+        <span>总进度</span>
+        <span id="progress-text">0%</span>
+    </div>
+    <div class="progress-container">
+        <div class="progress-bar" id="main-progress"></div>
+    </div>
+
+    <div class="days-nav" id="days-nav">
+        </div>
+
+    <div id="daily-content">
+        <div class="task-section">
+            <div class="section-title">
+                📚 学习任务 (每日必做)
+                <span style="font-size:0.8em; color:#6b7280;">Day <span id="current-day-num">1</span></span>
+            </div>
+            <ul class="task-list">
+                <li class="task-item">
+                    <input type="checkbox" id="study-leetcode" onchange="toggleTask('study-leetcode')">
+                    <label for="study-leetcode" class="task-label">
+                        <strong>力扣 (LeetCode) 刷题/学习</strong> <br>
+                        <span style="font-size:0.9em; color:#666;">Python 0基础学习 或 每日一题</span>
+                    </label>
+                    <span class="tag tag-study">代码</span>
+                </li>
+                <li class="task-item">
+                    <input type="checkbox" id="study-english" onchange="toggleTask('study-english')">
+                    <label for="study-english" class="task-label">
+                        <strong>英语六级备考</strong> <br>
+                        <span style="font-size:0.9em; color:#666;">单词背诵 + 听力/阅读专项训练 (目标650)</span>
+                    </label>
+                    <span class="tag tag-study">英语</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="task-section">
+            <div class="section-title">
+                💪 健身任务 (今日计划)
+            </div>
+            <div style="margin-bottom: 15px; font-size: 0.9em; color: #555;">
+                *建议每天轮换一个大肌群，腹肌可隔天做。请勾选今日完成的项目：
+            </div>
+            <ul class="task-list" id="fitness-list">
+                <li class="task-item">
+                    <input type="checkbox" id="fit-chest-1" onchange="toggleTask('fit-chest-1')">
+                    <label for="fit-chest-1" class="task-label">坐姿推胸 (胸中) - 4组 x 15个</label>
+                    <span class="tag tag-chest">胸部</span>
+                </li>
+                <li class="task-item">
+                    <input type="checkbox" id="fit-chest-2" onchange="toggleTask('fit-chest-2')">
+                    <label for="fit-chest-2" class="task-label">蝴蝶机夹胸 (中缝) - 4组 x 15个</label>
+                    <span class="tag tag-chest">胸部</span>
+                </li>
+                <li class="task-item">
+                    <input type="checkbox" id="fit-back-1" onchange="toggleTask('fit-back-1')">
+                    <label for="fit-back-1" class="task-label">坐姿划船</label>
+                    <span class="tag tag-back">背部</span>
+                </li>
+                <li class="task-item">
+                    <input type="checkbox" id="fit-back-2" onchange="toggleTask('fit-back-2')">
+                    <label for="fit-back-2" class="task-label">高位下拉 (1.5倍肩宽)</label>
+                    <span class="tag tag-back">背部</span>
+                </li>
+                <li class="task-item">
+                    <input type="checkbox" id="fit-legs-1" onchange="toggleTask('fit-legs-1')">
+                    <label for="fit-legs-1" class="task-label">哑铃深蹲 (比肩略宽)</label>
+                    <span class="tag tag-legs">下肢</span>
+                </li>
+                <li class="task-item">
+                    <input type="checkbox" id="fit-legs-2" onchange="toggleTask('fit-legs-2')">
+                    <label for="fit-legs-2" class="task-label">坐姿髋外展</label>
+                    <span class="tag tag-legs">下肢</span>
+                </li>
+                <li class="task-item">
+                    <input type="checkbox" id="fit-core-1" onchange="toggleTask('fit-core-1')">
+                    <label for="fit-core-1" class="task-label">仰卧卷腹</label>
+                    <span class="tag tag-core">腰腹</span>
+                </li>
+                <li class="task-item">
+                    <input type="checkbox" id="fit-core-2" onchange="toggleTask('fit-core-2')">
+                    <label for="fit-core-2" class="task-label">平板支撑</label>
+                    <span class="tag tag-core">腰腹</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 初始化数据结构
+    const TOTAL_DAYS = 30;
+    let currentDay = 1;
+    let userProgress = JSON.parse(localStorage.getItem('myPlanProgress')) || {};
+
+    // 所有的任务ID列表 (用于计算完成度)
+    const allTaskIds = [
+        'study-leetcode', 'study-english',
+        'fit-chest-1', 'fit-chest-2', 
+        'fit-back-1', 'fit-back-2',
+        'fit-legs-1', 'fit-legs-2',
+        'fit-core-1', 'fit-core-2'
+    ];
+
+    function init() {
+        renderDays();
+        loadDay(currentDay);
+        updateTotalProgress();
+    }
+
+    function renderDays() {
+        const container = document.getElementById('days-nav');
+        container.innerHTML = '';
+        for (let i = 1; i <= TOTAL_DAYS; i++) {
+            const btn = document.createElement('button');
+            btn.className = `day-btn ${i === currentDay ? 'active' : ''}`;
+            btn.innerText = `Day ${i}`;
+            btn.onclick = () => loadDay(i);
+            
+            // 检查该天是否有已完成的任务
+            if (userProgress[i] && Object.keys(userProgress[i]).length > 0) {
+                // 简单的逻辑：只要该天有打卡记录，就标记为某种状态，
+                // 实际可根据是否全部完成来标记，这里仅标记"有记录"
+                // 也可以计算当天的完成百分比
+                const finishedCount = Object.values(userProgress[i]).filter(v => v).length;
+                if (finishedCount > 0) btn.classList.add('completed');
+            }
+
+            container.appendChild(btn);
+        }
+    }
+
+    function loadDay(day) {
+        currentDay = day;
+        document.getElementById('current-day-num').innerText = day;
+        
+        // 更新按钮状态
+        document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.day-btn')[day-1].classList.add('active');
+
+        // 重置/加载Checkbox状态
+        allTaskIds.forEach(id => {
+            const el = document.getElementById(id);
+            const isChecked = userProgress[day] && userProgress[day][id];
+            el.checked = isChecked || false;
+            updateStyle(id, isChecked);
+        });
+    }
+
+    function toggleTask(id) {
+        if (!userProgress[currentDay]) {
+            userProgress[currentDay] = {};
+        }
+        const el = document.getElementById(id);
+        userProgress[currentDay][id] = el.checked;
+        
+        // 保存到本地
+        localStorage.setItem('myPlanProgress', JSON.stringify(userProgress));
+        
+        updateStyle(id, el.checked);
+        renderDays(); // 更新天数导航的颜色
+        updateTotalProgress();
+    }
+
+    function updateStyle(id, checked) {
+        const el = document.getElementById(id);
+        const li = el.closest('li');
+        if (checked) {
+            li.classList.add('checked');
+        } else {
+            li.classList.remove('checked');
+        }
+    }
+
+    function updateTotalProgress() {
+        // 计算总进度（简单的算法：总天数 x 每天假设2个核心任务 + 健身）
+        // 这里为了简化，我们只计算"打卡过的总任务数"
+        let totalChecked = 0;
+        let totalPossible = TOTAL_DAYS * 4; // 假设每天目标做4件事
+        
+        for (let d = 1; d <= TOTAL_DAYS; d++) {
+            if (userProgress[d]) {
+                totalChecked += Object.values(userProgress[d]).filter(v => v).length;
+            }
+        }
+
+        // 既然任务是可选的，我们用一个更动态的进度条：
+        // 只要坚持打卡，进度条就会涨。
+        // 假设30天，每天至少打卡3项算满勤。
+        const percentage = Math.min(100, Math.round((totalChecked / (TOTAL_DAYS * 3)) * 100));
+        
+        document.getElementById('main-progress').style.width = percentage + '%';
+        document.getElementById('progress-text').innerText = percentage + '%';
+    }
+
+    init();
+</script>
+
+</body>
+</html>
